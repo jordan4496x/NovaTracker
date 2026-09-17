@@ -307,6 +307,7 @@ export default function NovaRunTracker() {
   const [expandedId, setExpandedId] = useState(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [confirmServiceId, setConfirmServiceId] = useState(null);
+  const [confirmDeleteComponentId, setConfirmDeleteComponentId] = useState(null);
   const [newCompName, setNewCompName] = useState("");
   const [historyFor, setHistoryFor] = useState(null);
   const [editingCountId, setEditingCountId] = useState(null);
@@ -1016,7 +1017,7 @@ export default function NovaRunTracker() {
             newCompName={newCompName}
             setNewCompName={setNewCompName}
             addComponent={addComponent}
-            removeComponent={removeComponent}
+            onRemoveClick={setConfirmDeleteComponentId}
             onMarkServiceClick={setConfirmServiceId}
             historyFor={historyFor}
             setHistoryFor={setHistoryFor}
@@ -1139,6 +1140,41 @@ export default function NovaRunTracker() {
                 className="w-full py-2 rounded-lg text-zinc-500 text-sm"
               >
                 Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete component confirm */}
+      {confirmDeleteComponentId && (
+        <div className="fixed inset-0 z-40 bg-black/70 flex items-center justify-center px-6">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 w-full max-w-xs">
+            <div className="flex items-center gap-2 text-red-400 mb-2">
+              <TriangleAlert size={18} />
+              <div className="font-display uppercase text-sm tracking-wide">
+                Delete {components.find((c) => c.id === confirmDeleteComponentId)?.name || "item"}?
+              </div>
+            </div>
+            <div className="text-xs text-zinc-400 mb-4">
+              This deletes the item and all its data — run counter, service history, everything. This can't be
+              undone.
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setConfirmDeleteComponentId(null)}
+                className="flex-1 py-2 rounded-lg bg-zinc-800 text-zinc-300 text-sm"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  removeComponent(confirmDeleteComponentId);
+                  setConfirmDeleteComponentId(null);
+                }}
+                className="flex-1 py-2 rounded-lg bg-red-600 text-white text-sm font-medium"
+              >
+                Delete
               </button>
             </div>
           </div>
@@ -2228,7 +2264,7 @@ function SetupPanel({
   newCompName,
   setNewCompName,
   addComponent,
-  removeComponent,
+  onRemoveClick,
   onMarkServiceClick,
   historyFor,
   setHistoryFor,
@@ -2280,7 +2316,7 @@ function SetupPanel({
           <div key={c.id} className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
             <div className="flex items-center justify-between mb-2">
               <div className="font-display text-sm uppercase tracking-wide text-zinc-100">{c.name}</div>
-              <button onClick={() => removeComponent(c.id)} className="text-zinc-600">
+              <button onClick={() => onRemoveClick(c.id)} className="text-zinc-600">
                 <X size={15} />
               </button>
             </div>
