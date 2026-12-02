@@ -5,10 +5,16 @@ name: Supabase Keep-Alive
 # Two schedulers on two different providers means one silently failing
 # (cron reliability isn't guaranteed on either platform's free tier) still
 # leaves the other pinging the database well within that window.
+#
+# GitHub also auto-disables scheduled workflows after 60 days with no repo
+# activity (this happened once already), so the "heartbeat" job below makes
+# an empty commit monthly to keep this workflow from switching itself off
+# during the off-season.
 
 on:
   schedule:
     - cron: "0 */12 * * *"
+    - cron: "0 12 1 * *"
   workflow_dispatch: {}
 
 jobs:
@@ -17,3 +23,17 @@ jobs:
     steps:
       - name: Ping keep-alive endpoint
         run: curl -sf https://nova-tracker-ivory.vercel.app/api/keepalive
+
+  heartbeat:
+    if: github.event_name == 'schedule' && github.event.schedule == '0 12 1 * *'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Empty commit so GitHub sees repo activity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "chore: monthly keep-alive heartbeat [skip ci]"
+          git push
